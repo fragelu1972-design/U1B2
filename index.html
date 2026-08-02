@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Interactivo - Unidad 1 Bloque 2</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --error: #c0392b;
+            --warning: #f39c12;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--light);
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+        h1 {
+            color: var(--primary);
+            font-size: 1.8rem;
+            margin: 0;
+        }
+        .timer-box {
+            background: var(--primary);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        .question-card {
+            background: #fafbfc;
+            border: 1px solid #e1e4e8;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+        .question-card:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .question-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--dark);
+            margin-bottom: 12px;
+        }
+        .options-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .option-item {
+            margin-bottom: 8px;
+        }
+        .option-label {
+            display: block;
+            padding: 10px 15px;
+            background: white;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .option-label:hover {
+            background: #f1f5f9;
+            border-color: var(--secondary);
+        }
+        input[type="radio"] {
+            margin-right: 10px;
+        }
+        .justification {
+            margin-top: 12px;
+            padding: 10px 15px;
+            background: #e8f4fd;
+            border-left: 4px solid var(--secondary);
+            font-size: 0.95rem;
+            color: #1e3a8a;
+            display: none;
+            border-radius: 0 6px 6px 0;
+        }
+        .btn-container {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin: 0 10px;
+        }
+        .btn:hover {
+            background: #2980b9;
+        }
+        .btn-reset {
+            background: #7f8c8d;
+        }
+        .btn-reset:hover {
+            background: #6c7a89;
+        }
+        /* Resultados */
+        #results-section {
+            display: none;
+            background: #f8fafc;
+            border: 2px solid var(--secondary);
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 30px;
+            text-align: center;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .stat-box {
+            padding: 15px;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+        }
+        .stat-success { background: var(--success); }
+        .stat-error { background: var(--error); }
+        .stat-blank { background: var(--warning); }
+        
+        .correct-answer {
+            border-color: var(--success) !important;
+            background-color: #eafaf1 !important;
+        }
+        .incorrect-answer {
+            border-color: var(--error) !important;
+            background-color: #f5b7b1 !important;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Unidad 1 - Bloque 2: Preguntas Trampa</h1>
+        <div class="timer-box" id="timer">00:00</div>
+    </header>
+
+    <div id="quiz-form">
+        <!-- Las preguntas se cargarán dinámicamente mediante JavaScript -->
+    </div>
+
+    <div class="btn-container">
+        <button class="btn" id="submit-btn" onclick="evaluarTest()">Corregir Test</button>
+        <button class="btn btn-reset" onclick="reiniciarTest()">Reiniciar</button>
+    </div>
+
+    <div id="results-section">
+        <h2>Resultados de la Evaluación</h2>
+        <div class="stats-grid">
+            <div class="stat-box stat-success">Aciertos: <span id="res-aciertos">0</span></div>
+            <div class="stat-box stat-error">Fallos: <span id="res-fallos">0</span></div>
+            <div class="stat-box stat-blank">En blanco: <span id="res-blancos">0</span></div>
+        </div>
+        <p id="res-mensaje" style="font-size: 1.2rem; font-weight: bold;"></p>
+    </div>
+</div>
+
+<script>
+    const datosPreguntas = [
+        { id: 51, q: "¿Qué es lo que verdaderamente gestiona un hotel cuando hablamos de 'ocupación'?", opts: ["El número de camas sucias al final del día.", "Un proceso dinámico de información, previsión, coordinación y optimización comercial.", "Exclusivamente la cantidad de clientes que entran por la puerta.", "La suma de todas las facturas emitidas por caja."], ans: 1, just: "La ocupación es un concepto estratégico que integra previsión y coordinación, no solo un dato numérico."},
+        { id: 52, q: "¿Por qué se considera una trampa definir la reserva como un 'simple trámite administrativo'?", opts: ["Porque legalmente requiere un contrato notarial.", "Porque es una 'promesa operativa' que define la experiencia antes de la llegada.", "Porque las reservas son obligatorias solo para hoteles de 5 estrellas.", "Porque el departamento de administración es el único responsable."], ans: 1, just: "La reserva es la base del servicio futuro y una promesa contractual, no solo un papel administrativo."},
+        { id: 53, q: "Un hotel que repite reservas de grupos sin utilizar rooming lists se caracteriza por:", opts: ["Ser un modelo de máxima eficiencia.", "Tener una comunicación fluida entre departamentos.", "Carecer de la especialización necesaria para la gestión operativa profesional.", "Maximizar sus beneficios mediante una gestión flexible."], ans: 2, just: "La falta de rooming list en grupos es síntoma de mala coordinación y falta de especialización profesional."},
+        { id: 54, q: "¿Por qué no debe el personal de reservas asignar habitaciones 'a ojo'?", opts: ["Porque el sistema informático lo bloquea.", "Porque los clientes prefieren elegir al llegar.", "Porque ignora las restricciones operativas y necesidades del cliente.", "Porque los clientes siempre cambian de opinión."], ans: 2, just: "La asignación profesional requiere considerar restricciones operativas y necesidades reales."},
+        { id: 55, q: "¿Qué diferencia a la 'gestión de ocupación' de la simple 'venta de habitaciones'?", opts: ["Que la venta es solo una parte de un proceso integral de previsión y coordinación.", "Que la gestión de ocupación no incluye el precio.", "Que son conceptos exactamente iguales.", "Que la ocupación solo se gestiona en temporada alta."], ans: 0, just: "La gestión de ocupación es un proceso integral que incluye previsión y comunicación, mientras que la venta es solo una parte."},
+        { id: 56, q: "¿Por qué es un error común considerar la reserva como algo 'que se verá luego'?", opts: ["Porque genera insatisfacción, improvisación y falta de atención a necesidades.", "Porque el sistema informático no permite cambios posteriores.", "Porque el cliente prefiere no ser atendido hasta su llegada.", "Porque ahorra tiempo al personal."], ans: 0, just: "La improvisación surge de no considerar la reserva como punto de partida, lo que deriva en reclamaciones."},
+        { id: 57, q: "¿Qué significa que la ocupación es un 'indicador dinámico'?", opts: ["Que siempre aumenta durante el día.", "Que cambia constantemente con cada reserva, cancelación o modificación.", "Que solo depende de las agencias de viajes.", "Que no se puede prever."], ans: 1, just: "La ocupación cambia minuto a minuto con la actividad comercial del hotel."},
+        { id: 58, q: "La falta de formación comercial en una recepción integrada suele provocar:", opts: ["Un exceso de ventas directas.", "Dificultad para diferenciar segmentos y mantener seguimiento de agencias.", "Una reducción de los errores de cobro.", "Un aumento en la satisfacción del cliente."], ans: 1, just: "El personal polivalente de recepción a menudo carece del tiempo o formación para un análisis comercial profundo."},
+        { id: 59, q: "Si un hotel no integra su categoría en la reserva, ¿qué sucede?", opts: ["Nada, el cliente no lo nota.", "Ocurre una desconexión entre lo que el marketing promete y lo que se ejecuta.", "El hotel ahorra costes de personal.", "El cliente reserva más habitaciones."], ans: 1, just: "Si no hay coherencia entre categoría y reserva, se crea una brecha entre expectativas y realidad."},
+        { id: 60, q: "¿Qué se entiende por 'trazabilidad' en la gestión de reservas?", opts: ["Que el hotel puede ver dónde está el cliente en todo momento.", "Que cualquier reserva tenga respaldo documental y las modificaciones estén registradas.", "Que todas las reservas deben ser confirmadas por fax.", "Que el cliente puede rastrear el pago de su factura."], ans: 1, just: "La trazabilidad es la garantía de que la información no se pierda entre departamentos y proteja al hotel."},
+        { id: 61, q: "¿Qué beneficio aporta la 'lista de espera' a la estrategia de ingresos?", opts: ["Ninguno, es una pérdida de tiempo.", "Permite cubrir cancelaciones imprevistas manteniendo el inventario activo.", "Solo sirve para hoteles de lujo.", "Reduce la necesidad de recepcionistas."], ans: 1, just: "Permite optimizar la ocupación ante cancelaciones inesperadas."},
+        { id: 62, q: "¿Por qué es un error fatal no verificar la rooming list de un grupo antes de su llegada?", opts: ["Porque el sistema informático no lo permite.", "Porque los clientes siempre tienen habitaciones asignadas automáticamente.", "Porque impide la gestión logística (llaves, preferencias, facturación) y genera caos en el check-in.", "Porque el departamento de pisos prefiere no tener listados."], ans: 2, just: "La falta de rooming list impide la preparación adecuada y causa ineficiencias críticas."},
+        { id: 63, q: "Si el hotel aplica un 'blackout' en fechas de alta demanda, ¿qué busca principalmente?", opts: ["Proteger el inventario para ventas de mayor valor o tarifas directas.", "Ahorrar energía eléctrica.", "Penalizar a las agencias de viajes.", "Ocultar que el hotel está vacío."], ans: 0, just: "El blackout se usa para priorizar ventas más rentables o directas."},
+        { id: 64, q: "¿Qué diferencia a un 'cliente VIP' de uno estándar en el proceso de reserva?", opts: ["El precio que paga.", "El protocolo de atención personalizada y prioritaria que requiere su perfil.", "Que no necesitan registrar sus datos.", "Que no pagan factura."], ans: 1, just: "Los clientes VIP requieren un tratamiento especial pre-estancia definido en su perfil."},
+        { id: 65, q: "Ante una discrepancia entre el PMS y los servicios prestados, ¿qué indica una gestión deficiente?", opts: ["Que el hotel tiene demasiado personal.", "Que existe una falta de trazabilidad y comunicación entre departamentos.", "Que el cliente miente.", "Que los sistemas fallan siempre."], ans: 1, just: "La discrepancia técnica siempre apunta a fallos en la trazabilidad y comunicación."},
+        { id: 66, q: "¿Cuál es el riesgo principal de no registrar correctamente un 'late check-out'?", opts: ["Que el hotel gane más dinero.", "Que se altere la operativa de limpieza y se vendan habitaciones que no están listas.", "Que el recepcionista trabaje menos.", "Que el cliente esté más feliz."], ans: 1, just: "La falta de control en check-out tardíos descoordina el departamento de pisos."},
+        { id: 67, q: "La 'gestión de ocupación' debe ser, sobre todo:", opts: ["Reactiva, esperando a ver qué pasa.", "Proactiva, basada en la previsión y análisis de datos.", "Aleatoria, según el estado de ánimo.", "Exclusivamente telefónica."], ans: 1, just: "La gestión moderna de ocupación es esencialmente proactiva."},
+        { id: 68, q: "Cuando un cliente solicita algo 'a lo que el hotel no llega', ¿qué es lo profesional?", opts: ["Decir que sí y luego pedir disculpas al llegar.", "Explicar con honestidad las limitaciones técnicas o de servicio.", "Ignorar la petición.", "Cobrar un extra sin avisar."], ans: 1, just: "La honestidad profesional es la base de la confianza con el cliente."},
+        { id: 69, q: "Un 'Channel Specialist' que no sincroniza bien las tarifas provoca:", opts: ["Un aumento de ventas.", "Paridad tarifaria perfecta.", "Disparidad de precios y pérdida de control sobre el revenue.", "Mayor satisfacción del cliente."], ans: 2, just: "La sincronización técnica es vital para evitar disparidad de precios."},
+        { id: 70, q: "¿Qué significa 'garantía de pago' en una reserva?", opts: ["Que el cliente es simpático.", "Que existe un respaldo financiero (tarjeta, depósito) frente a posibles gastos o cancelaciones.", "Que el hotel está obligado a aceptar al cliente aunque no pague.", "Que el banco se hace cargo de todo."], ans: 1, just: "La garantía protege financieramente al hotel."},
+        { id: 71, q: "Una reserva de grupo sin coordinación de restauración suele derivar en:", opts: ["Éxito rotundo.", "Fricciones operativas, retrasos y servicios no prestados.", "Mayor beneficio para el restaurante.", "Menos trabajo para cocina."], ans: 1, just: "Cualquier servicio extra no coordinado es una fuente segura de problemas."},
+        { id: 72, q: "La 'trazabilidad' es fundamental en caso de:", opts: ["Una auditoría o incidencia con un cliente.", "No es importante.", "Solo en caso de robo.", "Solo para grupos."], ans: 0, just: "La trazabilidad es el rastro documental ante cualquier auditoría o queja."},
+        { id: 73, q: "Si un recepcionista no sabe usar el PMS, ¿qué falla?", opts: ["La formación del personal.", "El sistema operativo.", "La política del hotel.", "La culpa es del cliente."], ans: 0, just: "La falta de destreza con el PMS es un problema de capacitación."},
+        { id: 74, q: "¿Qué es lo que permite el 'Allotment'?", opts: ["Comprar muebles.", "Que la agencia pueda vender habitaciones confirmadas sin consultar cada vez al hotel.", "Que el hotel se quede vacío.", "Que el precio sea siempre el mismo."], ans: 1, just: "El allotment simplifica la venta a terceros."},
+        { id: 75, q: "¿Qué es una 'reserva On Request'?", opts: ["Una reserva confirmada.", "Una petición que depende de disponibilidad posterior.", "Un tipo de habitación.", "Un error del sistema."], ans: 1, just: "Indica que la disponibilidad está pendiente de confirmación."},
+        { id: 76, q: "¿Qué debe hacer el hotel si el cliente no cumple la 'hora límite'?", opts: ["Esperar indefinidamente.", "Liberar la habitación para no perder la venta con otros interesados.", "Cobrarle el triple.", "Llamar a su familia."], ans: 1, just: "Es necesario liberar el inventario bloqueado sin garantía."},
+        { id: 77, q: "¿Por qué se deben registrar los datos de contacto del cliente?", opts: ["Para enviarle publicidad no deseada.", "Para asegurar la comunicación en caso de cambios o incidencias.", "No es necesario.", "Para vender sus datos."], ans: 1, just: "El contacto es vital para la operativa de gestión de la reserva."},
+        { id: 78, q: "¿Cuál es el error de no comprobar la categoría de un cliente (ej: turista vs corporativo)?", opts: ["Confundir las expectativas de servicio y el precio.", "No hay error.", "El recepcionista trabaja menos.", "El cliente paga más."], ans: 0, just: "Confundir categorías altera las expectativas de servicio del huésped."},
+        { id: 79, q: "Un grupo MICE es, fundamentalmente:", opts: ["Un grupo de turistas de playa.", "Un segmento corporativo que requiere servicios específicos (reuniones, eventos).", "Un grupo pequeño.", "Un cliente individual."], ans: 1, just: "MICE se refiere a Meetings, Incentives, Conferences, Exhibitions."},
+        { id: 80, q: "¿Qué debe asegurar el arqueo de caja?", opts: ["La limpieza del lobby.", "La cuadratura financiera total de las operaciones.", "La reserva de habitaciones.", "La atención al cliente."], ans: 1, just: "El arqueo debe verificar la exactitud total de los movimientos de caja."},
+        { id: 81, q: "¿Por qué es un distractor decir que 'el sistema informático decide la ocupación'?", opts: ["Porque la decisión es estratégica y humana, el sistema es solo una herramienta.", "Porque el sistema sí decide todo.", "Porque el ordenador no funciona nunca.", "Porque el cliente decide todo."], ans: 0, just: "El software es una herramienta; la estrategia es siempre humana."},
+        { id: 82, q: "¿Qué supone una reserva para un hotel de alto nivel?", opts: ["Un trámite molesto.", "Un compromiso de excelencia en la ejecución.", "Una pérdida de tiempo.", "Algo que no se debe cuidar."], ans: 1, just: "En hoteles de lujo, la reserva es el inicio de la experiencia de marca."},
+        { id: 83, q: "Si hay sobreventa, ¿qué opción es menos profesional?", opts: ["Reubicar al cliente con elegancia.", "Dejar al cliente en la calle sin solución.", "Llamar al hotel de al lado.", "Pedir disculpas."], ans: 1, just: "El desamparo del cliente es la acción menos ética y profesional."},
+        { id: 84, q: "El 'Revenue Management' utiliza:", opts: ["Cartas astrales.", "Datos históricos, previsiones y competencia para fijar precios.", "Solo el azar.", "El precio fijo siempre."], ans: 1, just: "El revenue management es analítico y estratégico."},
+        { id: 85, q: "Un 'Bono Full Credit' implica que:", opts: ["El hotel gana menos.", "La agencia se hace responsable del pago de los servicios contratados.", "El cliente no consume nada.", "El bono es solo para decoración."], ans: 1, just: "El bono implica la asunción de gastos por parte de la agencia."},
+        { id: 86, q: "¿Qué ocurre si no se coordinan los 'servicios extra' (ej: dietas)?", opts: ["Nada.", "Riesgos de salud o insatisfacción del cliente.", "Ahorro de comida.", "Mejora el servicio."], ans: 1, just: "La falta de coordinación en dietas es un riesgo de seguridad para el huésped."},
+        { id: 87, q: "¿Qué es el 'blackout' de fechas?", opts: ["Un fallo eléctrico.", "Periodos donde no se pueden aplicar tarifas reducidas.", "Una fiesta del hotel.", "El cierre por vacaciones."], ans: 1, just: "Los blackouts son restricciones estratégicas de fechas."},
+        { id: 88, q: "¿Qué es lo vital de la ficha de cliente?", opts: ["Su nombre solo.", "Su historial y preferencias para fidelizarlo.", "No sirve para nada.", "Sus datos bancarios solo."], ans: 1, just: "El historial permite la personalización y fidelización real."},
+        { id: 89, q: "Una reserva de grupo sin contrato previo es:", opts: ["Una práctica segura.", "Una práctica de altísimo riesgo operativo y legal.", "Una práctica muy común y recomendada.", "Una forma de ahorrar papel."], ans: 1, just: "Trabajar grupos sin contrato es un riesgo financiero y operativo inasumible."},
+        { id: 90, q: "¿Qué debe primar ante una queja de reserva?", opts: ["La defensa férrea del hotel.", "La escucha activa y la resolución profesional.", "Ignorar al cliente.", "Culpar al compañero."], ans: 1, just: "La resolución es el fin último de la gestión de quejas."},
+        { id: 91, q: "¿Qué es el 'overbooking'?", opts: ["Vender más habitaciones de las disponibles.", "Vender pocas habitaciones.", "El nombre de una agencia.", "Una tarifa especial."], ans: 0, just: "El overbooking consiste en vender sobre la capacidad real."},
+        { id: 92, q: "¿Por qué es peligroso no tener claro qué es una 'reserva garantizada'?", opts: ["Porque perdemos dinero si no se presenta.", "No es peligroso.", "Porque el cliente se siente mejor.", "Porque el hotel trabaja más."], ans: 0, just: "La falta de garantía implica una venta con riesgo financiero alto."},
+        { id: 93, q: "Ante una petición imposible, ¿qué hace un buen profesional?", opts: ["Promete y luego no cumple.", "Ofrece alternativas viables.", "Dice 'no' y se va.", "Llama al director para que le diga 'sí'."], ans: 1, just: "Un buen profesional busca soluciones alternativas."},
+        { id: 94, q: "El 'allotment' es:", opts: ["Una herramienta de gestión de inventario para agencias.", "Una forma de limpiar.", "Un tipo de cliente.", "Un impuesto."], ans: 0, just: "Es un compromiso de inventario con intermediarios."},
+        { id: 95, q: "¿Qué hace que una recepción sea 'integrada'?", opts: ["La mezcla de funciones (reservas, caja, atención).", "El uso de uniformes.", "La ubicación en la puerta.", "La falta de teléfonos."], ans: 0, just: "La polivalencia de tareas define la recepción integrada."},
+        { id: 96, q: "¿Por qué es un error no pedir el teléfono del cliente?", opts: ["Porque no podemos contactar ante problemas.", "Es mejor no pedirlo para ser discretos.", "El sistema no lo necesita.", "Ya lo tenemos de antes."], ans: 0, just: "El contacto es el único medio de resolución ante imprevistos."},
+        { id: 97, q: "Si el cliente llega antes de tiempo, ¿qué se hace?", opts: ["Se le deja en la calle.", "Se intenta gestionar su entrada o custodia de equipaje.", "Se le cobra un día extra siempre.", "Se ignora."], ans: 1, just: "La gestión de llegadas anticipadas es parte del servicio."},
+        { id: 98, q: "La 'fidelización' empieza por:", opts: ["Un mal check-in.", "Una gestión impecable de su reserva.", "Regalarle todo al cliente.", "Ignorarlo hasta que pague."], ans: 1, just: "La experiencia empieza desde la reserva, no solo en el check-in."},
+        { id: 99, q: "¿Qué es el 'PMS'?", opts: ["Un tipo de desayuno.", "El software de gestión del hotel.", "Un tipo de habitación.", "Un servicio de limpieza."], ans: 1, just: "Es el corazón tecnológico de la operativa hotelera."},
+        { id: 100, q: "¿Qué significa 'gestión de inventario'?", opts: ["Contar sábanas solamente.", "Controlar la disponibilidad y venta de habitaciones en tiempo real.", "Comprar comida.", "Limpiar el almacén."], ans: 1, just: "La gestión de inventario es el control del stock de habitaciones."}
+    ];
+
+    let timerInterval;
+    let secondsElapsed = 0;
+
+    function iniciarTemporizador() {
+        clearInterval(timerInterval);
+        secondsElapsed = 0;
+        timerInterval = setInterval(() => {
+            secondsElapsed++;
+            const mins = String(Math.floor(secondsElapsed / 60)).padStart(2, '0');
+            const secs = String(secondsElapsed % 60).padStart(2, '0');
+            document.getElementById('timer').textContent = `${mins}:${secs}`;
+        }, 1000);
+    }
+
+    function renderQuiz() {
+        const container = document.getElementById('quiz-form');
+        let html = '';
+        datosPreguntas.forEach((item, index) => {
+            html += `
+                <div class="question-card" id="card-${index}">
+                    <div class="question-title">${item.id}. ${item.q}</div>
+                    <ul class="options-list">
+            `;
+            item.opts.forEach((opt, optIndex) => {
+                html += `
+                    <li class="option-item">
+                        <label class="option-label" id="label-${index}-${optIndex}">
+                            <input type="radio" name="p-${index}" value="${optIndex}">
+                            ${opt}
+                        </label>
+                    </li>
+                `;
+            });
+            html += `
+                    </ul>
+                    <div class="justification" id="just-${index}">
+                        <strong>Justificación:</strong> ${item.just}
+                    </div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+        iniciarTemporizador();
+    }
+
+    function evaluarTest() {
+        clearInterval(timerInterval);
+        let aciertos = 0;
+        let fallos = 0;
+        let blancos = 0;
+
+        datosPreguntas.forEach((item, index) => {
+            const radios = document.getElementsByName(`p-${index}`);
+            let seleccionada = -1;
+            
+            radios.forEach((radio, optIndex) => {
+                if (radio.checked) {
+                    seleccionada = optIndex;
+                }
+            });
+
+            const correctOpt = item.ans;
+            const justDiv = document.getElementById(`just-${index}`);
+            justDiv.style.display = 'block';
+
+            // Limpiar clases previas
+            radios.forEach((radio, optIndex) => {
+                const label = document.getElementById(`label-${index}-${optIndex}`);
+                label.classList.remove('correct-answer', 'incorrect-answer');
+                if (optIndex === correctOpt) {
+                    label.classList.add('correct-answer');
+                }
+            });
+
+            if (seleccionada === -1) {
+                blancos++;
+            } else if (seleccionada === correctOpt) {
+                aciertos++;
+            } else {
+                fallos++;
+                const wrongLabel = document.getElementById(`label-${index}-${seleccionada}`);
+                wrongLabel.classList.add('incorrect-answer');
+            }
+        });
+
+        // Mostrar resultados
+        document.getElementById('res-aciertos').textContent = aciertos;
+        document.getElementById('res-fallos').textContent = fallos;
+        document.getElementById('res-blancos').textContent = blancos;
+        
+        const porcentaje = Math.round((aciertos / datosPreguntas.length) * 100);
+        document.getElementById('res-mensaje').textContent = `Nota final: ${porcentaje}% de aciertos (${aciertos} de ${datosPreguntas.length})`;
+        
+        const resultsSection = document.getElementById('results-section');
+        resultsSection.style.display = 'block';
+        resultsSection.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function reiniciarTest() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        document.getElementById('results-section').style.display = 'none';
+        renderQuiz();
+    }
+
+    // Inicializar al cargar la página
+    window.onload = renderQuiz;
+</script>
+
+</body>
+</html>
